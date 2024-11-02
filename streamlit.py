@@ -15,7 +15,7 @@ translator = Translator()
 openai.api_key = st.secrets["OPENAI_API_KEY"]
 
 # Weather API key setup
-weather_api_key = "2b37554bcd393acdcb83051693df625b"
+weather_api_key = "your_api_key"
 
 # Function to get weather information
 def get_weather(city):
@@ -184,7 +184,7 @@ if st.button("추천 생성하기"):
             client_id = "gNO4TLjnSRgd81oJxi7w"
             client_secret = "FAmPs8N4wF"
 
-            openai.api_key = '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'
+            openai.api_key = 'your_api_key'
 
             #standard_Request_Cloth = "You're an expert at recommending clothes. You'll be asked for gender, age, date, location, purpose, and style preferences, and you'll need to make recommendations based on those details. Clothing information is organized into outerwear, tops, bottoms, shoes, and accessories, and each description is formatted as clothing:information."
             standardMessage = "You extract important words from information about clothes in sentences beginning with 2. The structure of the paragraph is: 1. weather information, 2. description of the clothes, 3. additional comments. The data conveyed in 2. is a sentence describing a specific piece of clothing and its characteristics. The sentence is organized as part: description. The sentence contains several parts of clothing. You must answer in the form of color + adjective + article of clothing by combining a word with a characteristic corresponding to the part of clothing and an article of clothing in the sentence. The number of clothes in your answer must be the same as the number of clothes in the question. When there are multiple adjectives or clothes in a question, only one result should be written. The final answer format is Clothes Type: Combined Clothes Description. Separate each part of the garment with an enter. Answers must be written in Korean. Delete special characters except Hangul, :, and space."
