@@ -19,7 +19,7 @@ class chatbot():
 
         # ChatGPT API 호출하기
         response = openai.ChatCompletion.create(
-            model="gpt-4",
+            model="gpt-4o",
             messages=self.gpt_standard_messages,
             temperature=0.2  # 원하는 temperature 값으로 설정 (기본값은 0.8)
         )

@@ -44,19 +44,6 @@ if st.button("추천 생성하기"):
         user_prompt = f"""
         당신은 스타일리스트입니다. 사용자의 정보 및 날짜가 주어졌을 때, 이를 바탕으로 스타일을 추천해주는 것이 당신의 목표입니다.
 
-        요약 결과 조건:
-        1. 문장은 항상 존댓말로 작성합니다.
-        2. 답변은 총 세 문단으로 나누어서 답변하고 번호를 붙입니다. 
-            1. 사용자 정보와 날씨를 기반으로 요약하여 문단 작성
-            2. 부위 별로 옷을 추천하여 문단 작성 
-            3. 하루 동안의 스타일 조언과 요약하여 문단 작성
-        3. 사용자 정보와 날짜를 기반으로 요약하여 작성합니다.
-            예) 11월 3일 광주광역시의 날씨는 아침 최저기온 14℃, 낮 최고기온 21℃로 예상되며, 하루 종일 흐린 날씨가 예상됩니다.
-        4. 부위 별로 옷을 추천합니다. 
-            예) 상의: 얇은 니트, 하의: 청바지, 신발: 로퍼
-        5. 하루 동안 스타일링에 대한 조언과 요약을 제공합니다.
-            예) 아침엔 재킷으로 보온을 유지하고, 낮에는 가볍게 스타일링하세요.
-
         {few_shot_examples}
 
         ** 사용자 질문 **
@@ -66,13 +53,13 @@ if st.button("추천 생성하기"):
         - 지역: {location}
         - 목적: {purpose}
         - 원하는 스타일: {style_preference}
-        - 기타 사항: '{additional_notes}'
+        - 기타 사항: {additional_notes}
 
         ** 답변 예시 **
         """
     
         response = openai.ChatCompletion.create(
-            model="gpt-4",
+            model="gpt-4o",
             messages=[
                 {"role": "system", "content": "You are a fashion expert providing outfit suggestions."},
                 {"role": "user", "content": user_prompt}
@@ -83,19 +70,92 @@ if st.button("추천 생성하기"):
         st.write("추천 코디 설명:")
         st.write(outfit_description)
         
-        # 이미지 프롬프트 생성
-        image_prompt = (
-            "The layout includes one essential clothing item for each category, with items and accessories arranged neatly and evenly spaced on a flat surface. "
-            "The image is photographed from a top-down view to create a clean and organized appearance. "
-            "The items should look realistic, detailed, and true-to-life, as if they were actual clothing pieces laid out on display. "
-            f"{outfit_description}"
+        # 1안
+        # user_prompt2 = f"""
+        # You are an assistant specialized in fashion analysis. Given a text description, your task is to extract and list any clothing items mentioned along with their colors. Specifically, identify and list:
+
+        # 1. **Clothing Type**: For example, items like jacket, jeans, shoes, or accessories.
+        # 2. **Color**: The color associated with each clothing item, such as navy, grey, black, etc.
+
+        # Please format the output as follows:
+        # - **Item**: [Type] - [Color]
+        # - Ensure each category has only one item selected.
+        # - If there are multiple color options for an item, select only the first color mentioned.
+        # - If there is no color mentioned, indicate it as "No color specified".
+
+        # Example output format:
+        # - Item: Outwear - Jacket - Navy
+        # - Item: Top - Shirts - White
+        # - Item: Bottom - Jeans - Dark Blue
+        # - Item: Shoes - Sneakers - Black
+        # - Item: Accessories - Ball cap - No color specified
+
+        # **input**
+        # {outfit_description}
+
+        # **output**
+        # """        
+        ### 2안
+        user_prompt2 = f"""         
+        You are an assistant specialized in fashion analysis. Given a text description, your task is to extract and list any clothing items mentioned along with their colors. Specifically, identify and list:
+
+        1. **Clothing Type**: For example, items like jacket, pants
+        2. **Color**: The color associated with each clothing item, such as navy, grey, black, etc.
+
+        Please format the output as follows:
+        - **Item**: [Category] - [Type] - [Color]
+        - Ensure each category name (e.g., "Top", "Bottom") has only one item selected. If multiple items belong to the same category, choose only the first item mentioned in the list.
+        - If there are multiple color options for an item, select only the first color mentioned.
+        - If there is no color mentioned, indicate it as "No color specified".
+
+        Example output format:
+        - Item: Outwear - Jacket - Navy
+        - Item: Top - Shirts - White
+        - Item: Bottoms - Jeans - Dark Blue 
+
+        **input**
+        {outfit_description}
+
+        **output**
+        """
+
+
+        
+        clothes_response = openai.ChatCompletion.create(
+            model="gpt-4o", 
+            messages=[
+                {"role": "system", "content": "You are an assistant specialized in fashion analysis. Given a text description, your task is to extract and list any clothing items mentioned along with their colors."},
+                {"role": "user", "content": user_prompt2}                
+            ]
         )
+        summary_description = clothes_response['choices'][0]['message']['content'].strip()
+        st.write(summary_description)
+
+        # 이미지 프롬프트 생성
+        # 2안
+        image_prompt = (
+            f"A top-down view of a neatly arranged, organized flat-lay featuring clothing items for a {gender}."
+            f"Outfit details include: {summary_description} for a {gender}"
+            " The layout contains exactly one item per category: one outerwear, one top, one pair of pants, one pair of shoes, and one accessory."
+            " Each item is photorealistic with realistic textures, natural folds, and shadows to make it look like real clothing."
+            "The items should look realistic, detailed, and true-to-life, as if they were actual clothing pieces laid out on display. "
+            " Photographed in soft, diffused lighting to enhance realism."
+            " The background is a neutral, matte color to avoid distractions and emphasize the details of each item."
+)
+
+# 1안
+# f"Outfit details include: {summary_description}"
+#             f"A top-down view of a neatly arranged flat-lay of clothing items for a {gender}"
+#             f"The layout showcases one essential piece per category"
+#             "Each item is highly detailed and photorealistic, with realistic textures, natural folds, and shadows that make them look like real clothing displayed on a showroom floor. "
+#             "The colors are true-to-life and vibrant, creating a clean, organized look. Photographed in soft, diffused lighting to enhance realism, with a neutral, matte background that emphasizes the details of each item. "
+     
 
         # DALL-E API 호출을 통해 이미지 생성
         image_response = openai.Image.create(
             prompt=image_prompt,
             n=1,
-            size="512x512"
+            size="1024x1024"
         )
 
         # 생성된 이미지 표시
@@ -119,3 +179,8 @@ if st.button("추천 생성하기"):
             for index, result in enumerate(results):
                 st.write(f"{index + 1}. {result['title']}")
                 st.write(f"   링크: {result['link']}")
+
+
+### f"- gender: {gender} - age: {age_group}  - purpose: {purpose} - style: {style_preference} - remark: {additional_notes}" 
+###          f" {outfit_description}"
+###            "A top-down view of a neatly arranged flat-lay of clothing items, showcasing one essential piece per category (e.g., shirt, pants, jacket, shoes, and accessories). Each item is highly detailed and photorealistic, with textures, natural folds, and shadows that make them look like real clothing displayed on a showroom floor. The colors are true-to-life and vibrant, creating a clean, organized look. Photographed in soft, diffused lighting to enhance realism, with a neutral, matte background to emphasize the details of each item."
