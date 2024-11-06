@@ -70,48 +70,24 @@ if st.button("추천 생성하기"):
         st.write("추천 코디 설명:")
         st.write(outfit_description)
         
-        # 1안
-        # user_prompt2 = f"""
-        # You are an assistant specialized in fashion analysis. Given a text description, your task is to extract and list any clothing items mentioned along with their colors. Specifically, identify and list:
-
-        # 1. **Clothing Type**: For example, items like jacket, jeans, shoes, or accessories.
-        # 2. **Color**: The color associated with each clothing item, such as navy, grey, black, etc.
-
-        # Please format the output as follows:
-        # - **Item**: [Type] - [Color]
-        # - Ensure each category has only one item selected.
-        # - If there are multiple color options for an item, select only the first color mentioned.
-        # - If there is no color mentioned, indicate it as "No color specified".
-
-        # Example output format:
-        # - Item: Outwear - Jacket - Navy
-        # - Item: Top - Shirts - White
-        # - Item: Bottom - Jeans - Dark Blue
-        # - Item: Shoes - Sneakers - Black
-        # - Item: Accessories - Ball cap - No color specified
-
-        # **input**
-        # {outfit_description}
-
-        # **output**
-        # """        
-        ### 2안
-        user_prompt2 = f"""         
+        user_prompt2 = f"""
         You are an assistant specialized in fashion analysis. Given a text description, your task is to extract and list any clothing items mentioned along with their colors. Specifically, identify and list:
 
-        1. **Clothing Type**: For example, items like jacket, pants
+        1. **Clothing Type**: For example, items like jacket, jeans, shoes, or accessories.
         2. **Color**: The color associated with each clothing item, such as navy, grey, black, etc.
 
         Please format the output as follows:
-        - **Item**: [Category] - [Type] - [Color]
-        - Ensure each category name (e.g., "Top", "Bottom") has only one item selected. If multiple items belong to the same category, choose only the first item mentioned in the list.
+        - **Item**: [Type] - [Color]
+        - Ensure each category has only one item selected.
         - If there are multiple color options for an item, select only the first color mentioned.
         - If there is no color mentioned, indicate it as "No color specified".
 
         Example output format:
         - Item: Outwear - Jacket - Navy
         - Item: Top - Shirts - White
-        - Item: Bottoms - Jeans - Dark Blue 
+        - Item: Bottom - Jeans - Dark Blue
+        - Item: Shoes - Sneakers - Black
+        - Item: Accessories - Ball cap - No color specified
 
         **input**
         {outfit_description}
@@ -132,30 +108,20 @@ if st.button("추천 생성하기"):
         st.write(summary_description)
 
         # 이미지 프롬프트 생성
-        # 2안
         image_prompt = (
-            f"A top-down view of a neatly arranged, organized flat-lay featuring clothing items for a {gender}."
-            f"Outfit details include: {summary_description} for a {gender}"
-            " The layout contains exactly one item per category: one outerwear, one top, one pair of pants, one pair of shoes, and one accessory."
-            " Each item is photorealistic with realistic textures, natural folds, and shadows to make it look like real clothing."
-            "The items should look realistic, detailed, and true-to-life, as if they were actual clothing pieces laid out on display. "
-            " Photographed in soft, diffused lighting to enhance realism."
-            " The background is a neutral, matte color to avoid distractions and emphasize the details of each item."
-)
+            f"Outfit details include: {summary_description}"
+            f"A top-down view of a neatly arranged flat-lay of clothing items for a {gender}"
+            f"The layout showcases one essential piece per category"
+            "Each item is highly detailed and photorealistic, with realistic textures, natural folds, and shadows that make them look like real clothing displayed on a showroom floor. "
+            "The colors are true-to-life and vibrant, creating a clean, organized look. Photographed in soft, diffused lighting to enhance realism, with a neutral, matte background that emphasizes the details of each item. "
+        )
 
-# 1안
-# f"Outfit details include: {summary_description}"
-#             f"A top-down view of a neatly arranged flat-lay of clothing items for a {gender}"
-#             f"The layout showcases one essential piece per category"
-#             "Each item is highly detailed and photorealistic, with realistic textures, natural folds, and shadows that make them look like real clothing displayed on a showroom floor. "
-#             "The colors are true-to-life and vibrant, creating a clean, organized look. Photographed in soft, diffused lighting to enhance realism, with a neutral, matte background that emphasizes the details of each item. "
-     
 
         # DALL-E API 호출을 통해 이미지 생성
         image_response = openai.Image.create(
             prompt=image_prompt,
             n=1,
-            size="1024x1024"
+            size="512x512"
         )
 
         # 생성된 이미지 표시
@@ -180,7 +146,3 @@ if st.button("추천 생성하기"):
                 st.write(f"{index + 1}. {result['title']}")
                 st.write(f"   링크: {result['link']}")
 
-
-### f"- gender: {gender} - age: {age_group}  - purpose: {purpose} - style: {style_preference} - remark: {additional_notes}" 
-###          f" {outfit_description}"
-###            "A top-down view of a neatly arranged flat-lay of clothing items, showcasing one essential piece per category (e.g., shirt, pants, jacket, shoes, and accessories). Each item is highly detailed and photorealistic, with textures, natural folds, and shadows that make them look like real clothing displayed on a showroom floor. The colors are true-to-life and vibrant, creating a clean, organized look. Photographed in soft, diffused lighting to enhance realism, with a neutral, matte background to emphasize the details of each item."
