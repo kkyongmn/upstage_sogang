@@ -71,7 +71,7 @@ if st.button("추천 생성하기"):
         """
     
         response = openai.ChatCompletion.create(
-            model="gpt-4",
+            model="gpt-4o",
             messages=[
                 {"role": "system", "content": "You are a fashion expert providing outfit suggestions."},
                 {"role": "user", "content": user_prompt}
@@ -123,22 +123,33 @@ if st.button("추천 생성하기"):
         # 반복문을 통해 각 항목을 검색하고, 결과를 2개씩 출력
        
         image_prompt = (
-            f"A stylish, top-down view of an outfit layout tailored for a {age_group} {gender}."
+            f"A top-down view of a neatly arranged, organized flat-lay featuring clothing items for a {gender}."
             "The layout includes one essential clothing item for each category, with items and accessories arranged neatly and evenly spaced on a flat surface. "
             "The image is photographed from a top-down view to create a clean and organized appearance. "
-            f"The outfit consists of a {top} as the main top piece, paired with a {bottom} for the bottom."
-            f"To provide warmth, an {outerwear} is included."
-            f"The footwear includes {shoes}, chosen for both style and comfort."
-            f"To complete the look, accessories such as {accessories} are added."
-            "Each item should look realistic, detailed, and true-to-life, as if they were actual clothing pieces laid out on display. "
+            f"Outfit details must include: top: {top}, bottom: {bottom}, outerwear: {outerwear} for {gender}"
+            " Each item is photorealistic with realistic textures, natural folds, and shadows to make it look like real clothing."
+            " Photographed in soft, diffused lighting to enhance realism."
+            " The background is a neutral, matte color to avoid distractions and emphasize the details of each item."
             #f"{outfit_items_description}"
         )
+        
+        #         image_prompt = (
+        #     f"A stylish, top-down view of an outfit layout tailored for a {gender}."
+        #     "The layout includes one essential clothing item for each category, with items and accessories arranged neatly and evenly spaced on a flat surface. "
+        #     "The image is photographed from a top-down view to create a clean and organized appearance. "
+        #     f"The outfit consists of a {top} as the main top piece, paired with a {bottom} for the bottom."
+        #     f"To provide warmth, an {outerwear} is included."
+        #     f"The footwear includes {shoes}, chosen for both style and comfort."
+        #     f"To complete the look, accessories such as {accessories} are added."
+        #     "Each item should look realistic, detailed, and true-to-life, as if they were actual clothing pieces laid out on display. "
+        #     #f"{outfit_items_description}"
+        # )
 
         # DALL-E API 호출을 통해 이미지 생성
         image_response = openai.Image.create(
             prompt=image_prompt,
             n=1,
-            size="512x512"
+            size="1024x1024"
         )
 
         # 생성된 이미지 표시
@@ -155,3 +166,4 @@ if st.button("추천 생성하기"):
             for index, result in enumerate(results):
                 st.write(f"{index + 1}. {result['title']}")
                 st.write(f"   링크: {result['link']}")
+                st.image(result['image'], width=300, height=200)

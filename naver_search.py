@@ -23,7 +23,8 @@ def search_naver_shopping(items):
                 {
                     # <b> 태그 제거
                     "title": result['title'].replace("<b>", "").replace("<b>", ""),
-                    "link": result['link']
+                    "link": result['link'],
+                    "image": result['image']
                 }
                 for result in data['items']
             ]
