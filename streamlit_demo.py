@@ -7,9 +7,8 @@ from chatbot_module import chatbot
 from few_shot_ex import few_shot_examples
 from config import Config
 from naver_search import search_naver_shopping
+from translate import translate_text
 
-# Translator 객체 생성
-translator = Translator()
 
 # Set up OpenAI API key
 openai.api_key = Config.OPENAI_API_KEY
@@ -27,7 +26,7 @@ additional_notes = st.text_input("기타 참고 사항을 입력하세요 (예: 
 
 # Fetch and display the weather when the user enters a location
 if location:
-    location_en = translator.translate(location, src='ko', dest='en').text
+    location_en = translate_text(location)
     temp, feels_like, temp_min, temp_max, description = get_weather(location_en)
     if temp is not None:
         st.write(f"{location_en}의 현재 온도: {temp}°C")
@@ -84,11 +83,40 @@ if st.button("추천 생성하기"):
         st.write(outfit_description)
         
         # 이미지 프롬프트 생성
+        outfit_items_description = outfit_description.split("\n\n")[1].strip()
+        outfit_parts = outfit_items_description.splitlines()
+        # 각 항목의 값을 안전하게 추출
+        top = outfit_parts[1].split(":", 1)[1].strip() if ":" in outfit_parts[1] else ""
+        bottom = outfit_parts[2].split(":", 1)[1].strip() if ":" in outfit_parts[2] else ""
+        outerwear = outfit_parts[3].split(":", 1)[1].strip() if ":" in outfit_parts[0] else ""
+        shoes = outfit_parts[4].split(":", 1)[1].strip() if ":" in outfit_parts[3] else ""
+        accessories = outfit_parts[5].split(":", 1)[1].strip() if ":" in outfit_parts[4] else ""
+
+        # 확인
+        print("외투:", outerwear)
+        print("상의:", top)
+        print("하의:", bottom)
+        print("신발:", shoes)
+        print("액세서리:", accessories)
+        
+        age_group = translate_text(age_group)
+        gender = translate_text(gender)
+        top = translate_text(top)
+        bottom = translate_text(bottom)
+        outerwear = translate_text(outerwear)
+        shoes = translate_text(shoes)
+        accessories = translate_text(accessories)
+        
         image_prompt = (
+            f"A stylish, top-down view of an outfit layout tailored for a {age_group} {gender}."
             "The layout includes one essential clothing item for each category, with items and accessories arranged neatly and evenly spaced on a flat surface. "
-            "The image is photographed from a top-down view to create a clean and organized appearance. "
-            "The items should look realistic, detailed, and true-to-life, as if they were actual clothing pieces laid out on display. "
-            f"{outfit_description}"
+            #"The image is photographed from a top-down view to create a clean and organized appearance. "
+            f"The outfit consists of a {top} as the main top piece, paired with a {bottom} for the bottom."
+            f"To provide warmth, an {outerwear} is included."
+            f"The footwear includes {shoes}, chosen for both style and comfort."
+            f"To complete the look, accessories such as {accessories} are added."
+            "Each item should look realistic, detailed, and true-to-life, as if they were actual clothing pieces laid out on display. "
+            #f"{outfit_items_description}"
         )
 
         # DALL-E API 호출을 통해 이미지 생성
