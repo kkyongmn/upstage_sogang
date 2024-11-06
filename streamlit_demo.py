@@ -82,35 +82,50 @@ if st.button("추천 생성하기"):
         st.write("추천 코디 설명:")
         st.write(outfit_description)
         
-        # 이미지 프롬프트 생성
-        outfit_items_description = outfit_description.split("\n\n")[1].strip()
-        outfit_parts = outfit_items_description.splitlines()
-        # 각 항목의 값을 안전하게 추출
-        top = outfit_parts[1].split(":", 1)[1].strip() if ":" in outfit_parts[1] else ""
-        bottom = outfit_parts[2].split(":", 1)[1].strip() if ":" in outfit_parts[2] else ""
-        outerwear = outfit_parts[3].split(":", 1)[1].strip() if ":" in outfit_parts[0] else ""
-        shoes = outfit_parts[4].split(":", 1)[1].strip() if ":" in outfit_parts[3] else ""
-        accessories = outfit_parts[5].split(":", 1)[1].strip() if ":" in outfit_parts[4] else ""
+        standardMessage = "You extract important words from information about clothes in sentences beginning with 2. The structure of the paragraph is: 1. weather information, 2. description of the clothes, 3. additional comments. The data conveyed in 2. is a sentence describing a specific piece of clothing and its characteristics. The sentence is organized as part: description. The sentence contains several parts of clothing. You must answer in the form of color + adjective + article of clothing by combining a word with a characteristic corresponding to the part of clothing and an article of clothing in the sentence. The number of clothes in your answer must be the same as the number of clothes in the question. When there are multiple adjectives or clothes in a question, only one result should be written. The final answer format is Clothes Type: Combined Clothes Description. Separate each part of the garment with an enter. Answers must be written in Korean. Delete special characters except Hangul, :, and space."       
+        my_chatbot = chatbot()
+        my_chatbot.setStandardMessage(standardMessage)
+        answer = my_chatbot.gpt_send_msg(response['choices'][0]['message']['content'])
+        search_results = search_naver_shopping(answer)
+        index = 0
+        outerwear = ''
+        top = ''
+        bottom = ''
+        shoes = ''
+        accessories = ''
+        
+        for item, results in search_results.items():
+            if index == 0:
+                index += 1
+                outerwear = item
+            elif index == 1:
+                index += 1
+                top = item
+            elif index == 2:
+                index += 1
+                bottom = item
+            elif index == 3:
+                index += 1
+                shoes = item
+            else:
+                accessories = item             
+                
+        print("gender: ", gender)
+        print("age: ", age_group)
+        print("outer: ", outerwear)
+        print("top: ", top)
+        print("bottom: ", bottom)
+        print("shoes: ", shoes)
+        print("accessories: ", accessories)
 
-        # 확인
-        print("외투:", outerwear)
-        print("상의:", top)
-        print("하의:", bottom)
-        print("신발:", shoes)
-        print("액세서리:", accessories)
-        
-        age_group = translate_text(age_group)
-        gender = translate_text(gender)
-        top = translate_text(top)
-        bottom = translate_text(bottom)
-        outerwear = translate_text(outerwear)
-        shoes = translate_text(shoes)
-        accessories = translate_text(accessories)
-        
+        # 검색할 항목 리스트
+        #List = ["무신사 네이비 자켓", "에이블리 빨간 목도리", "여성용 검정 손목시계", "힙한 모자"]
+        # 반복문을 통해 각 항목을 검색하고, 결과를 2개씩 출력
+       
         image_prompt = (
             f"A stylish, top-down view of an outfit layout tailored for a {age_group} {gender}."
             "The layout includes one essential clothing item for each category, with items and accessories arranged neatly and evenly spaced on a flat surface. "
-            #"The image is photographed from a top-down view to create a clean and organized appearance. "
+            "The image is photographed from a top-down view to create a clean and organized appearance. "
             f"The outfit consists of a {top} as the main top piece, paired with a {bottom} for the bottom."
             f"To provide warmth, an {outerwear} is included."
             f"The footwear includes {shoes}, chosen for both style and comfort."
@@ -129,13 +144,6 @@ if st.button("추천 생성하기"):
         # 생성된 이미지 표시
         image_url = image_response['data'][0]['url']
         st.image(image_url, caption="추천 코디 이미지")
-        
-        standardMessage = "You extract important words from information about clothes in sentences beginning with 2. The structure of the paragraph is: 1. weather information, 2. description of the clothes, 3. additional comments. The data conveyed in 2. is a sentence describing a specific piece of clothing and its characteristics. The sentence is organized as part: description. The sentence contains several parts of clothing. You must answer in the form of color + adjective + article of clothing by combining a word with a characteristic corresponding to the part of clothing and an article of clothing in the sentence. The number of clothes in your answer must be the same as the number of clothes in the question. When there are multiple adjectives or clothes in a question, only one result should be written. The final answer format is Clothes Type: Combined Clothes Description. Separate each part of the garment with an enter. Answers must be written in Korean. Delete special characters except Hangul, :, and space."       
-        my_chatbot = chatbot()
-
-        my_chatbot.setStandardMessage(standardMessage)
-        answer = my_chatbot.gpt_send_msg(response['choices'][0]['message']['content'])
-
 
         # 검색할 항목 리스트
         #List = ["무신사 네이비 자켓", "에이블리 빨간 목도리", "여성용 검정 손목시계", "힙한 모자"]
