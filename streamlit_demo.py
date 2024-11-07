@@ -158,12 +158,23 @@ if st.button("추천 생성하기"):
 
         # 검색할 항목 리스트
         #List = ["무신사 네이비 자켓", "에이블리 빨간 목도리", "여성용 검정 손목시계", "힙한 모자"]
-        # 반복문을 통해 각 항목을 검색하고, 결과를 2개씩 출력
+        # 반복문을 통해 각 양복을 검색하고, 결과를 2개씩 출력
         search_results = search_naver_shopping(answer)
         for item, results in search_results.items():
             st.write(f'\n<{item}>')
-            # 각 아이템의 검색 결과를 최대 2개까지 출력   
-            for index, result in enumerate(results):
-                st.write(f"{index + 1}. {result['title']}")
-                st.write(f"   링크: {result['link']}")
-                st.image(result['image'], width=300, height=200)
+            
+            # 두 개씩 그룹화하여 표시
+            for i in range(0, len(results), 2):
+                cols = st.columns(2)  # 한 줄에 2개의 컬럼 생성
+                
+                for j, col in enumerate(cols):
+                    if i + j < len(results):  # 결과가 남아있는 경우만 표시
+                        result = results[i + j]
+                        
+                        with col:
+                            st.write(f"{i + j + 1}. {result['title']}")
+                            st.write(f"    링크: {result['link']}")
+                            
+                            # 이미지 추가
+                            if 'image' in result:
+                                st.image(result['image'], caption=result['title'], use_column_width=True)
