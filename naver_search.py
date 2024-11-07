@@ -10,6 +10,7 @@ def search_naver_shopping(items):
     
     results = {}
     for item in items:
+        print("item: ", item)
         # 각 아이템을 query에 넣어서 요청 URL 생성
         naver_open_api = f'https://openapi.naver.com/v1/search/shop.json?query={item}&display=2'
         
